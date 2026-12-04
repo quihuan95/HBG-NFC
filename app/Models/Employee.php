@@ -7,11 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class Employee extends Model
 {
     protected $fillable = [
-        'code', 'name', 'job_title', 'department', 'email', 'phone',
+        'code', 'name', 'display_name', 'job_title', 'display_job_title', 'department', 'email', 'phone',
         'zalo', 'facebook', 'whatsapp', 'viber', 'linkedin', 'website', 'bio', 'photo_path', 'active',
     ];
 
     protected $casts = ['active' => 'boolean'];
+
+    public function getCardNameAttribute(): string
+    {
+        return filled($this->display_name) ? trim($this->display_name) : $this->name;
+    }
+
+    public function getCardJobTitleAttribute(): ?string
+    {
+        if (filled($this->display_job_title)) {
+            return trim($this->display_job_title);
+        }
+
+        return filled($this->job_title) ? trim($this->job_title) : null;
+    }
 
     public function getZaloUrlAttribute(): ?string
     {

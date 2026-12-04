@@ -78,7 +78,9 @@ class NfcCardTest extends TestCase
         $response = $this->actingAs($admin)->post('/admin/employees', [
             'code' => 'hbg001',
             'name' => 'Nguyễn Văn A',
+            'display_name' => 'Anthony Nguyễn',
             'job_title' => 'Trưởng phòng Kỹ thuật',
+            'display_job_title' => 'Technical Director',
             'department' => 'Công nghệ',
             'email' => 'a.nguyen@thehbg.com',
             'phone' => '0901234567',
@@ -95,6 +97,8 @@ class NfcCardTest extends TestCase
         $this->assertNotNull($employee);
         $this->assertEquals('HBG001', $employee->code);
         $this->assertEquals('Nguyễn Văn A', $employee->name);
+        $this->assertEquals('Anthony Nguyễn', $employee->display_name);
+        $this->assertEquals('Technical Director', $employee->display_job_title);
         $this->assertEquals('nguyenvana.hbg', $employee->facebook);
         $this->assertEquals('0901234567', $employee->whatsapp);
         $this->assertEquals('nguyenvana', $employee->linkedin);
@@ -140,6 +144,30 @@ class NfcCardTest extends TestCase
         $response->assertSee('https://facebook.com/hbg.ceo');
         $response->assertSee('https://wa.me/84901234567');
         $response->assertSee('https://linkedin.com/in/hbg-ceo');
+    }
+
+    public function test_public_card_and_vcard_prefer_display_identity(): void
+    {
+        Employee::create([
+            'code' => 'HBGDISPLAY',
+            'name' => 'Nguyễn Văn Nội Bộ',
+            'display_name' => "Anthony Nguyễn\nTony Nguyen",
+            'job_title' => 'Chuyên viên kinh doanh',
+            'display_job_title' => "Sales Director\nBusiness Development",
+            'active' => true,
+        ]);
+
+        $card = $this->get('/HBGDISPLAY');
+        $card->assertOk();
+        $card->assertSee("Anthony Nguyễn\nTony Nguyen");
+        $card->assertSee("Sales Director\nBusiness Development");
+        $card->assertDontSee('Nguyễn Văn Nội Bộ');
+        $card->assertDontSee('Chuyên viên kinh doanh');
+
+        $vcard = $this->get('/HBGDISPLAY?download=vcard');
+        $vcard->assertOk();
+        $this->assertStringContainsString('FN:Anthony Nguyễn\\nTony Nguyen', $vcard->getContent());
+        $this->assertStringContainsString('TITLE:Sales Director\\nBusiness Development', $vcard->getContent());
     }
 
     public function test_public_card_returns_404_when_inactive(): void

@@ -24,7 +24,9 @@ class EmployeeRequest extends FormRequest
         $creating = $this->isMethod('post');
         $rules = [
             'name' => ['required', 'string', 'max:150'],
+            'display_name' => ['nullable', 'string', 'max:150'],
             'job_title' => ['nullable', 'string', 'max:150'],
+            'display_job_title' => ['nullable', 'string', 'max:190'],
             'department' => ['nullable', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:190'],
             'phone' => ['nullable', 'string', 'max:40'],

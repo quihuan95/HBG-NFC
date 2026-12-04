@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use App\Services\QrCodeService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,9 +15,9 @@ class NfcCardController extends Controller
         $employee = Employee::query()->where('code', strtoupper($code))->where('active', true)->firstOrFail();
         if ($request->query('download') === 'vcard') {
             $clean = fn (?string $value) => str_replace(['\\', "\r", "\n", ';', ','], ['\\\\', '', '\\n', '\\;', '\\,'], $value ?? '');
-            $lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:'.$clean($employee->name), 'ORG:HoaBinh Group'];
-            if ($employee->job_title) {
-                $lines[] = 'TITLE:'.$clean($employee->job_title);
+            $lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:'.$clean($employee->card_name), 'ORG:HoaBinh Group'];
+            if ($employee->card_job_title) {
+                $lines[] = 'TITLE:'.$clean($employee->card_job_title);
             }
             if ($employee->phone) {
                 $lines[] = 'TEL;TYPE=WORK:'.$clean($employee->phone);
@@ -50,7 +51,7 @@ class NfcCardController extends Controller
         return view('card.show', compact('employee'));
     }
 
-    public function qr(string $code, \App\Services\QrCodeService $qrService): Response
+    public function qr(string $code, QrCodeService $qrService): Response
     {
         $employee = Employee::query()->where('code', strtoupper($code))->where('active', true)->firstOrFail();
         $png = $qrService->generateForEmployee($employee, 'png', 300);

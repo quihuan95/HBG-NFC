@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>{{ $employee->name }} | HoaBinh Group NFC Card</title>
+  <title>{{ $employee->card_name }} | HoaBinh Group NFC Card</title>
 
   <!-- Open Graph / SEO -->
-  <meta name="description" content="Danh thiếp điện tử của {{ $employee->name }} - {{ $employee->job_title ?: 'Nhân sự' }} tại HoaBinh Group">
-  <meta property="og:title" content="{{ $employee->name }} - HoaBinh Group">
-  <meta property="og:description" content="{{ $employee->job_title ?: 'HoaBinh Group' }} {{ $employee->department ? '· ' . $employee->department : '' }}">
+  <meta name="description" content="Danh thiếp điện tử của {{ $employee->card_name }} - {{ $employee->card_job_title ?: 'Nhân sự' }} tại HoaBinh Group">
+  <meta property="og:title" content="{{ $employee->card_name }} - HoaBinh Group">
+  <meta property="og:description" content="{{ $employee->card_job_title ?: 'HoaBinh Group' }} {{ $employee->department ? '· ' . $employee->department : '' }}">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="{{ url()->current() }}">
   @if ($employee->photo_path)
@@ -278,6 +278,7 @@
       margin-top: 14px;
       color: #0f172a;
       letter-spacing: -0.3px;
+      white-space: pre-line;
     }
 
     .profile-job {
@@ -286,6 +287,7 @@
       margin-top: 4px;
       color: #b45309;
       letter-spacing: 0.2px;
+      white-space: pre-line;
     }
 
     .profile-dept-pill {
@@ -903,9 +905,9 @@
     <div class="avatar-container">
       <div class="avatar-frame">
         @if ($employee->photo_path)
-          <img class="avatar-img" src="{{ asset('storage/' . $employee->photo_path) }}" alt="{{ $employee->name }}">
+          <img class="avatar-img" src="{{ asset('storage/' . $employee->photo_path) }}" alt="{{ $employee->card_name }}">
         @else
-          <div class="avatar-initial">{{ mb_strtoupper(mb_substr($employee->name, 0, 1)) }}</div>
+          <div class="avatar-initial">{{ mb_strtoupper(mb_substr($employee->card_name, 0, 1)) }}</div>
         @endif
         <div class="verified-badge" title="Đã xác thực bởi HoaBinh Group">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -914,8 +916,8 @@
         </div>
       </div>
 
-      <h1 class="profile-name">{{ $employee->name }}</h1>
-      <div class="profile-job">{{ $employee->job_title ?: 'Nhân sự' }}</div>
+      <h1 class="profile-name">{{ $employee->card_name }}</h1>
+      <div class="profile-job">{{ $employee->card_job_title ?: 'Nhân sự' }}</div>
       @if ($employee->department)
         <div class="profile-dept-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1096,7 +1098,7 @@
       </button>
 
       <h3 class="modal-title">Mã QR Danh Thiếp</h3>
-      <p class="modal-subtitle">Quét để mở thẻ NFC của {{ $employee->name }}</p>
+      <p class="modal-subtitle">Quét để mở thẻ NFC của {{ $employee->card_name }}</p>
 
       <div class="qr-card-container">
         <img id="qrImage" src="{{ route('card.qr', $employee->code) }}" alt="QR Code">
@@ -1183,9 +1185,9 @@
 
     function shareCard() {
       const shareData = {
-        title: '{{ $employee->name }} | HoaBinh Group',
-        text: 'Danh thiếp điện tử của {{ $employee->name }} ({{ $employee->job_title ?: 'HoaBinh Group' }})',
-        url: '{{ route('card.show', $employee->code) }}'
+        title: @js($employee->card_name.' | HoaBinh Group'),
+        text: @js('Danh thiếp điện tử của '.$employee->card_name.' ('.($employee->card_job_title ?: 'HoaBinh Group').')'),
+        url: @js(route('card.show', $employee->code))
       };
 
       if (navigator.share) {
